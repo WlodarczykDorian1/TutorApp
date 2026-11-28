@@ -156,6 +156,23 @@ class FileSignalTestsMixin(FileStorageAssertionMixin):
         )
 
 
+class OptionalFileSignalTestMixin:
+    """Provide signal tests for models whose file fields are optional."""
+
+    def test_instance_without_files_is_deleted_without_errors(self) -> None:
+        """Deleting an instance without files schedules no file deletions."""
+        instance = self.factory()
+
+        for field_name in self.FILE_FIELDS:
+            with self.subTest(field_name=field_name, stage="before delete"):
+                self.assertFalse(getattr(instance, field_name).name)
+
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            instance.delete()
+
+        self.assertEqual(len(callbacks), 0)
+
+
 @override_settings(STORAGES=IN_MEMORY_STORAGES)
 class ExamFileSignalTests(FileSignalTestsMixin, TestCase):
     """Tests for cleaning up exam files in the storage."""
