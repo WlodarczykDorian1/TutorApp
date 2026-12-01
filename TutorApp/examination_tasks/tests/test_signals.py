@@ -318,3 +318,28 @@ class ExamFailedSaveFileSignalTests(FileStorageAssertionMixin, TransactionTestCa
         self.assert_files_exist(
             exam, file_names, should_exist=True, stage="after failed save"
         )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGES)
+class ExamRawSaveFileSignalTests(FileStorageAssertionMixin, TestCase):
+    """Tests for keeping exam files when the exam is saved in raw mode."""
+
+    def test_files_are_kept_after_raw_save(self) -> None:
+        """Saving an exam in raw mode schedules no file deletions."""
+        exam = ExamFactory()
+        file_names = self.get_file_names(exam, EXAM_FILE_FIELDS)
+
+        self.assert_files_exist(
+            exam, file_names, should_exist=True, stage="before raw save"
+        )
+
+        exam.tasks_file = "exams/other_tasks.pdf"
+
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            exam.save_base(raw=True)
+
+        self.assertEqual(len(callbacks), 0)
+
+        self.assert_files_exist(
+            exam, file_names, should_exist=True, stage="after raw save"
+        )
