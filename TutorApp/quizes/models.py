@@ -101,6 +101,23 @@ class Quiz(models.Model):
 
 
 class Question(models.Model):
+    """A single question that belongs to a quiz.
+
+    Each question belongs to exactly one quiz. The level, pictures and
+    explanation are optional.
+
+    Attributes:
+        text: Content of the question shown to the user.
+        quiz: Quiz the question belongs to. Deleting the quiz deletes
+            the question.
+        level_type: Optional difficulty level, either Basic or Extended.
+            None means no level has been assigned.
+        picture: Optional image displayed together with the question.
+        explanation: Optional explanation of the correct answer.
+        explanation_picture: Optional image that illustrates
+            the explanation.
+    """
+
     text = models.TextField()
     quiz = models.ForeignKey(
         Quiz,
