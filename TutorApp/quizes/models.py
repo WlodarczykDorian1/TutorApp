@@ -138,7 +138,8 @@ class Question(models.Model):
         upload_to="explanation_picture/", blank=True, null=True
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
+        """Returns the quiz title followed by the first 50 characters of the question."""
         return f"{self.quiz.title} - {self.text[:50]}"
 
 
