@@ -150,7 +150,8 @@ class Answer(models.Model):
     text = models.CharField(max_length=255)
     is_correct = models.BooleanField(default=False)
 
-    def __str__(self):
+    def __str__(self) -> str:
+        """Returns the answer displayed if is correct."""
         return f"{self.text} ({'Correct' if self.is_correct else 'Incorrect'})"
 
 
